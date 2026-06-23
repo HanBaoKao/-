@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>四驅車馬達轉速與時速計算器</title>
+    <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background-color: #f4f6f9; color: #333; margin: 0; padding: 20px; }
+        .container { max-width: 800px; margin: 0 auto; background: #fff; padding: 25px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #2c3e50; margin-top: 0; }
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .form-group { display: flex; flex-direction: column; }
+        .full-width { grid-column: span 3; }
+        label { font-weight: bold; margin-bottom: 5px; color: #4a5568; font-size: 14px; }
+        input { padding: 10px; border: 1px solid #cbd5e0; border-radius: 5px; font-size: 16px; }
+        input:focus { border-color: #2f855a; outline: none; }
+        button { grid-column: span 3; padding: 12px; background-color: #2f855a; color: white; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; transition: background 0.2s; }
+        button:hover { background-color: #22543d; }
+        .result-box { display: none; background: #f0fff4; border-left: 5px solid #2f855a; padding: 15px; margin-top: 20px; border-radius: 0 5px 5px 0; }
+        .result-title { font-weight: bold; color: #22543d; margin-bottom: 5px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 25px; background: white; font-size: 14px; }
+        th, td { border: 1px solid #e2e8f0; padding: 10px; text-align: center; }
+        th { background-color: #f7fafc; color: #4a5568; }
+        tr:nth-child(even) td { background-color: #f8fafc; }
+        .clear-btn { background: #e53e3e; margin-top: 10px; padding: 5px 10px; font-size: 12px; grid-column: auto; width: fit-content; }
+        .clear-btn:hover { background: #c53030; }
+    </style>
+
+    <script>
+        function calculateData() {
+            var carName = document.getElementById('carName').value || '未命名車輛';
+            var motorName = document.getElementById('motorName').value || '未命名馬達';
+            var batteryName = document.getElementById('batteryName').value || '未指定電池';
+            var wheelDia = parseFloat(document.getElementById('wheelDia').value);
+            var gearRatio = parseFloat(document.getElementById('gearRatio').value);
+            var runTime = parseFloat(document.getElementById('runTime').value);
+
+            if (!wheelDia || !gearRatio || !runTime || runTime <= 0) {
+                alert('請填入正確的數字，且時間必須大於 0 秒！');
+                return;
+            }
+
+            var distance = 300; 
+            var speedMS = distance / runTime; 
+            var speedKMH = speedMS * 3.6;     
+            var motorRPM = (speedKMH * 1000000) / (60 * Math.PI * wheelDia) * gearRatio;
+
+            var resultBox = document.getElementById('resultBox');
+            var resultText = document.getElementById('resultText');
+            resultBox.style.display = 'block';
+            resultText.innerHTML = '<strong>' + carName + '</strong>（' + motorName + ' / ' + batteryName + '）：<br>' +
+                                   '🔹 平均秒速：' + speedMS.toFixed(2) + ' m/s<br>' +
+                                   '🔹 平均時速：' + speedKMH.toFixed(2) + ' km/h<br>' +
+                                   '🔥 馬達轉速：<strong>' + Math.round(motorRPM).toLocaleString() + '</strong> RPM';
+
+            var tbody = document.getElementById('historyBody');
+            var newRow = tbody.insertRow(0); 
+            
+            newRow.innerHTML = '<td><strong>' + carName + '</strong></td>' +
+                               '<td>' + motorName + '</td>' +
+                               '<td>' + batteryName + '</td>' +
+                               '<td>' + wheelDia.toFixed(1) + '</td>' +
+                               '<td>' + gearRatio.toFixed(1) + ':1</td>' +
+                               '<td>' + runTime.toFixed(2) + ' 秒</td>' +
+                               '<td>' + speedMS.toFixed(2) + '</td>' +
+                               '<td>' + speedKMH.toFixed(2) + '</td>' +
+                               '<td><span style="color:#e53e3e; font-weight:bold;">' + Math.round(motorRPM).toLocaleString() + '</span></td>';
+        }
+
+        function clearHistory() {
+            if(confirm('確定要清空所有的測試紀錄嗎？')) {
+                document.getElementById('historyBody').innerHTML = '';
+                document.getElementById('resultBox').style.display = 'none';
+            }
+        }
+    </script>
+</head>
+<body>
+
+<div class="container">
+    <h2>迷你四驅車戰力計數器</h2>
+    
+    <div class="form-grid">
+        <div class="form-group">
+            <label for="carName">賽車名稱</label>
+            <input type="text" id="carName" value="賽車名稱">
+        </div>
+        <div class="form-group">
+            <label for="motorName">馬達名稱</label>
+            <input type="text" id="motorName" value="原始馬達">
+        </div>
+        <div class="form-group">
+            <label for="batteryName">使用電池</label>
+            <input type="text" id="batteryName" value="新電池">
+        </div>
+        
+        <div class="form-group">
+            <label for="wheelDia">輪子直徑 (mm)</label>
+            <input type="number" id="wheelDia" value="22.5" step="0.1">
+        </div>
+        <div class="form-group">
+            <label for="gearRatio">齒輪比 (:1)</label>
+            <input type="number" id="gearRatio" value="3.5" step="0.1">
+        </div>
+        <div class="form-group">
+            <label for="runTime">300m 花費秒數 (秒)</label>
+            <input type="number" id="runTime" value="29.65" step="0.01">
+        </div>
+        
+        <button onclick="calculateData()">⚡ 計算並加入紀錄</button>
+    </div>
+
+    <div id="resultBox" class="result-box">
+        <div class="result-title">當次計算結果：</div>
+        <div id="resultText"></div>
+    </div>
+
+    <h3 style="margin-top: 30px; color: #2c3e50;">測試歷史紀錄</h3>
+    <table id="historyTable">
+        <thead>
+            <tr>
+                <th>賽車名稱</th>
+                <th>馬達名稱</th>
+                <th>使用電池</th>
+                <th>輪徑 (mm)</th>
+                <th>齒比</th>
+                <th>300m 時間</th>
+                <th>秒速 (m/s)</th>
+                <th>時速 (km/h)</th>
+                <th>馬達轉速 (RPM)</th>
+            </tr>
+        </thead>
+        <tbody id="historyBody">
+        </tbody>
+    </table>
+    <button onclick="clearHistory()" class="clear-btn">清空歷史紀錄</button>
+</div>
+
+</body>
+</html>
